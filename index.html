@@ -216,28 +216,6 @@
             padding: 0 2px;
         }
 
-        .header-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .header-title {
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: -0.2px;
-        }
-
-        .header-count {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--hint);
-            background: var(--card);
-            border: 1px solid var(--border);
-            padding: 2px 8px;
-            border-radius: 999px;
-        }
-
         .card {
             background: var(--card);
             border-radius: 12px;
@@ -503,10 +481,7 @@
         </div>
 
         <div class="header-container">
-            <div class="header-title-wrap">
-                <div class="header-title">Ссылки</div>
-                <span class="header-count" id="links-count">0</span>
-            </div>
+            <div style="font-size: 17px; font-weight: 800; letter-spacing: -0.2px;">Ссылки</div>
             <button style="background: transparent; color: #58a6ff; border: none; font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px 2px;" id="btn-edit" onclick="toggleEditMode()">Выбрать</button>
         </div>
         <div id="list"><div class="loader">Загрузка данных...</div></div>
@@ -619,9 +594,6 @@
 
         function renderList() {
             const listEl = document.getElementById('list');
-            const countEl = document.getElementById('links-count');
-            if (countEl) countEl.innerText = filteredData.length;
-
             if (filteredData.length === 0) { listEl.innerHTML = "<div style='text-align:center; padding:20px; color:var(--hint);'>Ничего не найдено</div>"; return; }
             
             filteredData.sort((a, b) => b.requests - a.requests);
