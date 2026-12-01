@@ -6,43 +6,81 @@
     <title>Link Manager</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        :root { --bg: var(--tg-theme-bg-color, #121212); --card: var(--tg-theme-secondary-bg-color, #1e1e1e); --text: var(--tg-theme-text-color, #fff); --hint: var(--tg-theme-hint-color, #888); --btn: var(--tg-theme-button-color, #2ea6ff); --success: #2ecc71; }
-        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; padding-bottom: 80px; }
-        .tabs { display: flex; background: var(--card); border-radius: 12px; padding: 4px; margin-bottom: 20px; overflow-x: auto; }
-        .tab { flex: 1; text-align: center; padding: 10px; font-weight: 600; font-size: 13px; border-radius: 8px; cursor: pointer; color: var(--hint); white-space: nowrap; }
-        .tab.active { background: var(--btn); color: #fff; }
-        .tab-content { display: none; } .tab-content.active { display: block; }
+        :root { 
+            --bg: var(--tg-theme-bg-color, #0f1115); 
+            --card: var(--tg-theme-secondary-bg-color, #1c1f26); 
+            --text: var(--tg-theme-text-color, #ffffff); 
+            --hint: var(--tg-theme-hint-color, #8e929a); 
+            --btn: var(--tg-theme-button-color, #3b82f6); 
+            --success: #10b981; 
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; padding-bottom: 80px; -webkit-font-smoothing: antialiased; }
         
-        textarea, input[type="text"], input[type="number"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--card); background: var(--card); color: var(--text); font-size: 14px; box-sizing: border-box; margin-bottom: 8px; }
-        textarea { min-height: 80px; font-family: monospace; resize: vertical; }
+        /* Вкладки */
+        .tabs { display: flex; background: var(--card); border-radius: 14px; padding: 4px; margin-bottom: 20px; overflow-x: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .tab { flex: 1; text-align: center; padding: 10px; font-weight: 600; font-size: 13px; border-radius: 10px; cursor: pointer; color: var(--hint); white-space: nowrap; transition: all 0.3s ease; }
+        .tab.active { background: var(--btn); color: #fff; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4); }
         
-        .btn-create { width: 100%; padding: 14px; background: var(--btn); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 16px; margin-top: 10px; cursor: pointer; }
+        .tab-content { display: none; animation: fadeIn 0.4s ease forwards; } 
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Плашки статистики */
+        .stats-grid { display: flex; gap: 8px; margin-bottom: 20px; }
+        .stat-card { flex: 1; background: var(--card); padding: 14px 8px; border-radius: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.03); box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.2s ease; }
+        .stat-card:active { transform: scale(0.97); }
+        .stat-val { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+        .stat-label { font-size: 11px; color: var(--hint); line-height: 1.3; }
         
-        #progress-area { display: none; margin-top: 20px; background: var(--card); padding: 16px; border-radius: 16px; border: 1px solid #333; }
-        .progress-header { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
-        .progress-bar { height: 12px; background: rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
-        .progress-fill { height: 100%; background: var(--btn); width: 0%; transition: width 0.3s; }
-        .progress-list { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-        .progress-item { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.05); }
-        .progress-item.done { color: var(--success); } .progress-item.active { color: var(--btn); font-weight: bold; }
+        /* Поиск */
+        .search-container { margin-bottom: 16px; position: relative; }
+        .search-input { width: 100%; padding: 14px 16px 14px 40px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.05); background: var(--card); color: var(--text); font-size: 15px; outline: none; transition: border 0.3s ease; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .search-input:focus { border-color: var(--btn); }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--hint); }
+
+        /* Формы */
+        textarea, input[type="text"], input[type="number"] { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); background: var(--card); color: var(--text); font-size: 15px; box-sizing: border-box; margin-bottom: 10px; outline: none; transition: border 0.3s; }
+        textarea:focus, input:focus { border-color: var(--btn); }
+        textarea { min-height: 100px; font-family: monospace; resize: vertical; }
         
+        /* Кнопки */
+        .btn-create { width: 100%; padding: 16px; background: var(--btn); color: #fff; border: none; border-radius: 14px; font-weight: 700; font-size: 16px; cursor: pointer; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3); transition: all 0.2s ease; }
+        .btn-create:active { transform: scale(0.98); box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2); }
+        
+        /* Карточки ссылок */
         .header-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; border: 2px solid transparent; transition: border-color 0.2s; }
-        .card.selected { border-color: var(--btn); }
+        .card { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px; border: 2px solid transparent; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .card.selected { border-color: var(--btn); background: rgba(59, 130, 246, 0.05); }
         .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .name-container { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-        .checkbox { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--hint); display: none; align-items: center; justify-content: center; flex-shrink: 0; }
-        .checkbox.active { display: flex; } .checkbox.checked { background: var(--btn); border-color: var(--btn); }
+        
+        .checkbox { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--hint); display: none; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s ease; }
+        .checkbox.active { display: flex; } 
+        .checkbox.checked { background: var(--btn); border-color: var(--btn); }
         .checkbox.checked::after { content: ''; width: 6px; height: 12px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-bottom: 3px; }
-        .name-box { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-weight: 700; font-size: 14px; padding: 4px 8px; border-radius: 8px; word-break: break-word; line-height: 1.2; }
-        .stats { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
-        .req { color: #f39c12; } .join { color: var(--success); }
-        .actions { display: flex; gap: 8px; } .actions.hidden { display: none; }
-        .btn { flex: 1; padding: 10px; border-radius: 10px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; }
-        .btn-copy { background: var(--btn); color: #fff; } .btn-delete { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
-        .bottom-panel { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); padding: 16px; display: none; z-index: 100; }
-        .bottom-panel.active { display: flex; }
-        .btn-delete-all { background: #e74c3c; color: #fff; padding: 12px; border-radius: 12px; border: none; font-weight: 700; width: 100%; }
+        
+        .name-box { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; font-weight: 700; font-size: 14px; padding: 6px 10px; border-radius: 10px; word-break: break-word; line-height: 1.3; }
+        .stats { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+        .req { color: #f59e0b; } 
+        .join { color: var(--success); }
+        
+        .actions { display: flex; gap: 8px; } 
+        .actions.hidden { display: none; }
+        .btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s ease; }
+        .btn:active { transform: scale(0.97); }
+        .btn-copy { background: var(--btn); color: #fff; } 
+        .btn-delete { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+        
+        .bottom-panel { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); padding: 16px; display: none; z-index: 100; box-shadow: 0 -4px 20px rgba(0,0,0,0.2); border-top: 1px solid rgba(255,255,255,0.05); }
+        .bottom-panel.active { display: flex; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .btn-delete-all { background: var(--danger); color: #fff; padding: 14px; border-radius: 14px; border: none; font-weight: 700; width: 100%; font-size: 16px; transition: all 0.2s; }
+        .btn-delete-all:active { transform: scale(0.98); }
+        
+        .loader { text-align: center; padding: 30px; color: var(--hint); font-size: 14px; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
     </style>
 </head>
 <body>
@@ -55,30 +93,36 @@
 
     <!-- СТАТИСТИКА -->
     <div id="tab-stats" class="tab-content active">
-        <div style="display: flex; gap: 8px; margin-bottom: 20px;">
-            <div style="flex: 1; background: var(--card); padding: 12px 8px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.1);">
-                <div style="font-size: 22px; font-weight: 800; color: var(--btn);" id="total-requests">0</div>
-                <div style="font-size: 11px; color: var(--hint); margin-top: 4px;">Всего заявок</div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-val" style="color: var(--btn);" id="total-requests">0</div>
+                <div class="stat-label">Всего заявок</div>
             </div>
-            <div style="flex: 1; background: var(--card); padding: 12px 8px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.1);">
-                <div style="font-size: 22px; font-weight: 800; color: var(--success);" id="today-requests">0</div>
-                <div style="font-size: 11px; color: var(--hint); margin-top: 4px;">Сегодня запуск</div>
+            <div class="stat-card">
+                <div class="stat-val" style="color: var(--success);" id="today-requests">0</div>
+                <div class="stat-label">Сегодня<br>(с 07:00)</div>
             </div>
-            <div style="flex: 1; background: var(--card); padding: 12px 8px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.1);">
-                <div style="font-size: 22px; font-weight: 800; color: #f39c12;" id="yesterday-requests">0</div>
-                <div style="font-size: 11px; color: var(--hint); margin-top: 4px;">Вчера запуск</div>
+            <div class="stat-card">
+                <div class="stat-val" style="color: #f59e0b;" id="yesterday-requests">0</div>
+                <div class="stat-label">Вчера<br>(с 07:00)</div>
             </div>
         </div>
+        
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" class="search-input" placeholder="Поиск по названию..." oninput="filterLinks()">
+        </div>
+
         <div class="header-container">
-            <div style="font-size: 20px; font-weight: 700;">Ссылки</div>
-            <button style="background: transparent; color: var(--btn); border: none; font-size: 16px; font-weight: 600;" id="btn-edit" onclick="toggleEditMode()">Выбрать</button>
+            <div style="font-size: 18px; font-weight: 700;">Ссылки</div>
+            <button style="background: transparent; color: var(--btn); border: none; font-size: 15px; font-weight: 600; cursor: pointer;" id="btn-edit" onclick="toggleEditMode()">Выбрать</button>
         </div>
-        <div id="list">Загрузка...</div>
+        <div id="list"><div class="loader">Загрузка данных...</div></div>
     </div>
 
     <!-- СОЗДАНИЕ -->
     <div id="tab-create" class="tab-content">
-        <div style="font-size: 20px; font-weight: 700; margin-bottom: 12px;">Новые ссылки</div>
+        <div style="font-size: 20px; font-weight: 700; margin-bottom: 16px;">Новые ссылки</div>
         <textarea id="create-input" placeholder="Джо 3&#10;Tema Alt 2"></textarea>
         <button class="btn-create" onclick="startCreation()">🚀 Создать ссылки</button>
         <div id="progress-area">
@@ -91,17 +135,17 @@
     <!-- ОТЧЕТ -->
     <div id="tab-report" class="tab-content">
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 20px; text-align: center;">История заявок</div>
-        <div id="report-list">Загрузка...</div>
+        <div id="report-list"><div class="loader">Загрузка...</div></div>
     </div>
 
     <!-- УНИКАЛИЗАТОР -->
     <div id="tab-unique" class="tab-content">
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 20px; text-align: center;">Уникализация фото</div>
-        <div style="background: var(--card); border-radius: 20px; padding: 24px; text-align: center; border: 1px solid rgba(255,255,255,0.1);">
-            <div style="font-size: 48px; margin-bottom: 16px;">🖼️</div>
-            <div style="font-size: 14px; color: var(--hint); margin-bottom: 20px;">
+        <div style="background: var(--card); border-radius: 20px; padding: 30px 20px; text-align: center; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+            <div style="font-size: 60px; margin-bottom: 20px;">🖼️</div>
+            <div style="font-size: 15px; color: var(--hint); margin-bottom: 24px; line-height: 1.5;">
                 Чтобы уникализировать фото, отправь его в чат боту и в подписи напиши:<br><br>
-                <b style="color: var(--btn); font-size: 16px;">Название 50</b><br>
+                <b style="color: var(--btn); font-size: 18px;">Название 50</b><br>
                 (где 50 — количество копий)
             </div>
             <button class="btn-create" onclick="tg.close()">Понятно, в чат</button>
@@ -109,13 +153,14 @@
     </div>
 
     <div class="bottom-panel" id="bottom-panel">
-        <button class="btn-delete-all" id="btn-delete-all" onclick="deleteSelected()">Удалить (0)</button>
+        <button class="btn-delete-all" id="btn-delete-all" onclick="deleteSelected()">Удалить выбранные (0)</button>
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp; tg.expand();
-        const API_URL = "https://worker-production-b9f1.up.railway.app";
-        let isEditMode = false, selectedItems = new Set(), currentData = [];
+        const tg = window.Telegram.WebApp; 
+        tg.expand();
+        const API_URL = "https://worker-production-b9f1.up.railway.app"; // Убедись, что тут твой актуальный домен
+        let isEditMode = false, selectedItems = new Set(), currentData = [], filteredData = [];
 
         function switchTab(tab) {
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -126,20 +171,30 @@
             else if (tab === 'unique') { document.querySelectorAll('.tab')[3].classList.add('active'); document.getElementById('tab-unique').classList.add('active'); }
         }
 
+        // Функция поиска
+        function filterLinks() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            filteredData = currentData.filter(item => item.name.toLowerCase().includes(query));
+            renderList();
+        }
+
         async function fetchStats() {
             try {
                 const res = await fetch(`${API_URL}/api/stats`);
                 if (!res.ok) throw new Error();
-                currentData = await res.json(); renderList();
-            } catch (e) { document.getElementById('list').innerHTML = "<div style='text-align:center; padding:20px; color:var(--hint);'>Ошибка связи</div>"; }
+                currentData = await res.json(); 
+                filterLinks(); // Вызываем поиск, чтобы отрисовать с учетом фильтра
+            } catch (e) { document.getElementById('list').innerHTML = "<div style='text-align:center; padding:20px; color:var(--hint);'>Ошибка связи с сервером</div>"; }
         }
 
         function renderList() {
             const listEl = document.getElementById('list');
-            if (currentData.length === 0) { listEl.innerHTML = "<div style='text-align:center; padding:20px; color:var(--hint);'>Пока нет данных</div>"; return; }
-            currentData.sort((a, b) => b.requests - a.requests);
+            if (filteredData.length === 0) { listEl.innerHTML = "<div style='text-align:center; padding:20px; color:var(--hint);'>Ничего не найдено</div>"; return; }
             
-            listEl.innerHTML = currentData.map(item => {
+            // Сортировка по заявкам
+            filteredData.sort((a, b) => b.requests - a.requests);
+            
+            listEl.innerHTML = filteredData.map(item => {
                 const isSel = selectedItems.has(item.name);
                 let displayName = item.name;
                 try { displayName = decodeURIComponent(escape(item.name)); } catch(e) {}
@@ -151,7 +206,10 @@
                                 <div class="checkbox ${isEditMode ? 'active' : ''} ${isSel ? 'checked' : ''}"></div>
                                 <div class="name-box">${displayName}</div>
                             </div>
-                            <div class="stats"><span class="req">Заявки: ${item.requests}</span><span class="join">Вступили: ${item.joins}</span></div>
+                            <div class="stats">
+                                <span class="req">Заявки: ${item.requests}</span>
+                                <span class="join">Вступили: ${item.joins}</span>
+                            </div>
                         </div>
                         <div style="font-size: 12px; color: var(--hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.url || 'Ссылка не найдена'}</div>
                         <div class="actions ${isEditMode ? 'hidden' : ''}">
@@ -181,12 +239,12 @@
                 let html = "";
                 data.history.forEach(cycle => {
                     const totalColor = cycle.total > 0 ? "var(--btn)" : "var(--hint)";
-                    html += `<div style="background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.1);">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px;">
-                            <div style="font-size: 14px; font-weight: 600; color: var(--hint);">${cycle.period}</div>
+                    html += `<div class="card" style="padding: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px;">
+                            <div style="font-size: 13px; font-weight: 600; color: var(--hint);">${cycle.period}</div>
                             <div style="font-size: 18px; font-weight: 800; color: ${totalColor};">${cycle.total} заявок</div>
-                        </div><div style="display: flex; flex-direction: column; gap: 6px;">`;
-                    if (cycle.details.length === 0) { html += `<div style="font-size: 13px; color: var(--hint); font-style: italic;">Нет заявок за этот цикл</div>`; } 
+                        </div><div style="display: flex; flex-direction: column; gap: 8px;">`;
+                    if (cycle.details.length === 0) { html += `<div style="font-size: 13px; color: var(--hint); font-style: italic;">Нет заявок</div>`; } 
                     else {
                         cycle.details.forEach(item => {
                             html += `<div style="display: flex; justify-content: space-between; font-size: 13px;"><div style="color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%;">${item.link}</div><div style="font-weight: 700; color: var(--success);">+${item.count}</div></div>`;
@@ -301,7 +359,10 @@
 
         function copyLink(url) {
             if (!url) return tg.showAlert("Ссылка не найдена");
-            navigator.clipboard.writeText(url).then(() => tg.showAlert("Ссылка скопирована!"));
+            navigator.clipboard.writeText(url).then(() => {
+                tg.HapticFeedback.notificationOccurred('success');
+                tg.showAlert("Ссылка скопирована!");
+            });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
