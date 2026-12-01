@@ -18,7 +18,6 @@
         * { box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; padding-bottom: 80px; -webkit-font-smoothing: antialiased; }
         
-        /* Вкладки */
         .tabs { display: flex; background: var(--card); border-radius: 14px; padding: 4px; margin-bottom: 20px; overflow-x: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .tab { flex: 1; text-align: center; padding: 10px; font-weight: 600; font-size: 13px; border-radius: 10px; cursor: pointer; color: var(--hint); white-space: nowrap; transition: all 0.3s ease; }
         .tab.active { background: var(--btn); color: #fff; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4); }
@@ -27,29 +26,25 @@
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Плашки статистики */
         .stats-grid { display: flex; gap: 8px; margin-bottom: 20px; }
         .stat-card { flex: 1; background: var(--card); padding: 14px 8px; border-radius: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.03); box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.2s ease; }
         .stat-card:active { transform: scale(0.97); }
         .stat-val { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
         .stat-label { font-size: 11px; color: var(--hint); line-height: 1.3; }
         
-        /* Поиск */
-        .search-container { margin-bottom: 16px; position: relative; }
-        .search-input { width: 100%; padding: 14px 16px 14px 40px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.05); background: var(--card); color: var(--text); font-size: 15px; outline: none; transition: border 0.3s ease; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        /* Исправленный поиск */
+        .search-container { margin-bottom: 16px; position: relative; display: flex; align-items: center; width: 100%; }
+        .search-input { width: 100%; padding: 14px 16px 14px 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.05); background: var(--card); color: var(--text); font-size: 15px; outline: none; transition: border 0.3s ease; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .search-input:focus { border-color: var(--btn); }
-        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--hint); }
+        .search-icon { position: absolute; left: 14px; width: 20px; height: 20px; fill: var(--hint); pointer-events: none; }
 
-        /* Формы */
         textarea, input[type="text"], input[type="number"] { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); background: var(--card); color: var(--text); font-size: 15px; box-sizing: border-box; margin-bottom: 10px; outline: none; transition: border 0.3s; }
         textarea:focus, input:focus { border-color: var(--btn); }
         textarea { min-height: 100px; font-family: monospace; resize: vertical; }
         
-        /* Кнопки */
         .btn-create { width: 100%; padding: 16px; background: var(--btn); color: #fff; border: none; border-radius: 14px; font-weight: 700; font-size: 16px; cursor: pointer; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3); transition: all 0.2s ease; }
         .btn-create:active { transform: scale(0.98); box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2); }
         
-        /* Карточки ссылок */
         .header-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .card { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px; border: 2px solid transparent; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
         .card.selected { border-color: var(--btn); background: rgba(59, 130, 246, 0.05); }
@@ -91,7 +86,6 @@
         <div class="tab" onclick="switchTab('unique')">✨ Фото</div>
     </div>
 
-    <!-- СТАТИСТИКА -->
     <div id="tab-stats" class="tab-content active">
         <div class="stats-grid">
             <div class="stat-card">
@@ -109,7 +103,9 @@
         </div>
         
         <div class="search-container">
-            <span class="search-icon">🔍</span>
+            <svg class="search-icon" viewBox="0 0 24 24">
+                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+            </svg>
             <input type="text" id="search-input" class="search-input" placeholder="Поиск по названию..." oninput="filterLinks()">
         </div>
 
@@ -120,25 +116,22 @@
         <div id="list"><div class="loader">Загрузка данных...</div></div>
     </div>
 
-    <!-- СОЗДАНИЕ -->
     <div id="tab-create" class="tab-content">
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 16px;">Новые ссылки</div>
         <textarea id="create-input" placeholder="Джо 3&#10;Tema Alt 2"></textarea>
         <button class="btn-create" onclick="startCreation()">🚀 Создать ссылки</button>
-        <div id="progress-area">
+        <div id="progress-area" style="display: none; margin-top: 20px; background: var(--card); padding: 16px; border-radius: 16px; border: 1px solid #333;">
             <div class="progress-header"><span>Создание</span><span id="progress-percent">0%</span></div>
             <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
             <div class="progress-list" id="progress-list"></div>
         </div>
     </div>
 
-    <!-- ОТЧЕТ -->
     <div id="tab-report" class="tab-content">
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 20px; text-align: center;">История заявок</div>
         <div id="report-list"><div class="loader">Загрузка...</div></div>
     </div>
 
-    <!-- УНИКАЛИЗАТОР -->
     <div id="tab-unique" class="tab-content">
         <div style="font-size: 20px; font-weight: 700; margin-bottom: 20px; text-align: center;">Уникализация фото</div>
         <div style="background: var(--card); border-radius: 20px; padding: 30px 20px; text-align: center; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
@@ -159,7 +152,8 @@
     <script>
         const tg = window.Telegram.WebApp; 
         tg.expand();
-        const API_URL = "https://worker-production-b9f1.up.railway.app"; // Убедись, что тут твой актуальный домен
+        // ССЫЛКА НА ТВОЙ СЕРВЕР RAILWAY
+        const API_URL = "https://worker-production-b9f1.up.railway.app"; 
         let isEditMode = false, selectedItems = new Set(), currentData = [], filteredData = [];
 
         function switchTab(tab) {
@@ -171,7 +165,6 @@
             else if (tab === 'unique') { document.querySelectorAll('.tab')[3].classList.add('active'); document.getElementById('tab-unique').classList.add('active'); }
         }
 
-        // Функция поиска
         function filterLinks() {
             const query = document.getElementById('search-input').value.toLowerCase();
             filteredData = currentData.filter(item => item.name.toLowerCase().includes(query));
@@ -183,7 +176,7 @@
                 const res = await fetch(`${API_URL}/api/stats`);
                 if (!res.ok) throw new Error();
                 currentData = await res.json(); 
-                filterLinks(); // Вызываем поиск, чтобы отрисовать с учетом фильтра
+                filterLinks(); 
             } catch (e) { document.getElementById('list').innerHTML = "<div style='text-align:center; padding:20px; color:var(--hint);'>Ошибка связи с сервером</div>"; }
         }
 
@@ -191,7 +184,6 @@
             const listEl = document.getElementById('list');
             if (filteredData.length === 0) { listEl.innerHTML = "<div style='text-align:center; padding:20px; color:var(--hint);'>Ничего не найдено</div>"; return; }
             
-            // Сортировка по заявкам
             filteredData.sort((a, b) => b.requests - a.requests);
             
             listEl.innerHTML = filteredData.map(item => {
