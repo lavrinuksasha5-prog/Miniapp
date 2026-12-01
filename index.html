@@ -7,18 +7,21 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: #060b14;
-            --bg-gradient: radial-gradient(circle at 50% -10%, #13294b 0%, #070d19 55%, #05080f 100%);
-            --card: #0e192e;
-            --card-hover: #142340;
-            --card-border: rgba(96, 165, 250, 0.16);
-            --text: #f1f5f9;
-            --hint: #8ca0bd;
-            --btn: #3b82f6;
-            --btn-glow: rgba(59, 130, 246, 0.35);
-            --success: #10b981;
-            --warn: #f59e0b;
-            --danger: #ef4444;
+            --bg: #0d1117;
+            --card: #161b22;
+            --card-elevated: #21262d;
+            --border: #30363d;
+            --border-subtle: rgba(240, 246, 252, 0.1);
+            --text: #e6edf3;
+            --hint: #8b949e;
+            --accent: #2f81f7;
+            --accent-soft: rgba(47, 129, 247, 0.15);
+            --green-btn: #238636;
+            --green-btn-hover: #2ea043;
+            --success: #3fb950;
+            --warn: #d29922;
+            --danger: #f85149;
+            --danger-soft: rgba(248, 81, 73, 0.14);
         }
 
         * {
@@ -31,41 +34,37 @@
             padding: 0;
             background-color: var(--bg);
             color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
         }
 
         body {
-            background-image: var(--bg-gradient);
-            background-repeat: no-repeat;
-            background-size: 100% 100%;
             padding: 14px 14px 92px 14px;
             min-height: 100vh;
         }
 
         .tabs {
             display: flex;
-            background: #0a1324;
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 4px;
-            margin-bottom: 18px;
-            gap: 4px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 3px;
+            margin-bottom: 16px;
+            gap: 3px;
         }
 
         .tab {
             flex: 1;
             text-align: center;
-            padding: 10px 6px;
+            padding: 8px 6px;
             font-weight: 600;
             font-size: 13px;
-            border-radius: 12px;
+            border-radius: 7px;
             cursor: pointer;
             color: var(--hint);
             white-space: nowrap;
-            transition: background-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+            transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
         }
 
         .tab:active {
@@ -73,9 +72,9 @@
         }
 
         .tab.active {
-            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-            color: #ffffff;
-            box-shadow: 0 4px 14px var(--btn-glow);
+            background: var(--card-elevated);
+            color: var(--text);
+            border: 1px solid var(--border);
         }
 
         .tab-content {
@@ -89,30 +88,29 @@
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 16px;
+            gap: 8px;
+            margin-bottom: 14px;
         }
 
         .stat-card {
             background: var(--card);
-            padding: 14px 8px;
-            border-radius: 18px;
+            padding: 12px 8px;
+            border-radius: 10px;
             text-align: center;
-            border: 1px solid var(--card-border);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-            transition: transform 0.15s ease, border-color 0.18s ease;
+            border: 1px solid var(--border);
+            transition: border-color 0.16s ease, transform 0.12s ease;
         }
 
         .stat-card:active {
-            transform: scale(0.97);
-            border-color: rgba(96, 165, 250, 0.35);
+            transform: scale(0.98);
+            border-color: #484f58;
         }
 
         .stat-val {
-            font-size: 23px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            margin-bottom: 4px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            margin-bottom: 3px;
         }
 
         .stat-label {
@@ -126,71 +124,69 @@
             display: flex;
             align-items: center;
             width: 100%;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .search-icon {
             position: absolute;
-            left: 15px;
+            left: 13px;
             top: 50%;
             transform: translateY(-50%);
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             fill: var(--hint);
             pointer-events: none;
-            transition: fill 0.18s ease;
+            transition: fill 0.16s ease;
             flex-shrink: 0;
         }
 
         .search-input {
             display: block;
             width: 100%;
-            padding: 13px 16px 13px 42px;
-            border-radius: 15px;
-            border: 1px solid var(--card-border);
-            background: #0b1426;
+            padding: 11px 14px 11px 38px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
             color: var(--text);
             font-size: 15px;
             line-height: 1.3;
             outline: none;
-            transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
         }
 
         .search-input::placeholder {
             color: var(--hint);
-            opacity: 0.85;
         }
 
         .search-input:focus {
-            background: #0f1b33;
-            border-color: var(--btn);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+            background: var(--card);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
         .search-container:focus-within .search-icon {
-            fill: #60a5fa;
+            fill: var(--accent);
         }
 
         textarea,
         input[type="text"],
         input[type="number"] {
             width: 100%;
-            padding: 14px 16px;
-            border-radius: 15px;
-            border: 1px solid var(--card-border);
-            background: #0b1426;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
             color: var(--text);
             font-size: 15px;
             margin-bottom: 12px;
             outline: none;
-            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
         }
 
         textarea:focus,
         input:focus {
-            border-color: var(--btn);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
         textarea {
@@ -202,47 +198,48 @@
 
         .btn-create {
             width: 100%;
-            padding: 15px 18px;
-            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            padding: 13px 16px;
+            background: var(--green-btn);
             color: #ffffff;
-            border: none;
-            border-radius: 15px;
-            font-weight: 700;
+            border: 1px solid rgba(240, 246, 252, 0.12);
+            border-radius: 10px;
+            font-weight: 600;
             font-size: 15px;
-            letter-spacing: 0.2px;
             cursor: pointer;
-            box-shadow: 0 6px 20px var(--btn-glow);
-            transition: transform 0.15s ease, filter 0.18s ease;
+            transition: background-color 0.16s ease, transform 0.12s ease;
+        }
+
+        .btn-create:hover {
+            background: var(--green-btn-hover);
         }
 
         .btn-create:active {
-            transform: scale(0.97);
+            transform: scale(0.98);
         }
 
         .header-container {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             padding: 0 2px;
         }
 
         .card {
             background: var(--card);
-            border-radius: 18px;
-            padding: 15px;
-            margin-bottom: 12px;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
             display: flex;
             flex-direction: column;
-            gap: 11px;
-            border: 1px solid var(--card-border);
-            transition: border-color 0.18s ease, background-color 0.18s ease;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            gap: 10px;
+            border: 1px solid var(--border);
+            transition: border-color 0.16s ease, background-color 0.16s ease;
         }
 
         .card.selected {
-            border-color: #60a5fa;
-            background: #132547;
+            border-color: var(--accent);
+            background: rgba(47, 129, 247, 0.08);
         }
 
         .card-header {
@@ -261,15 +258,15 @@
         }
 
         .checkbox {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            border: 2px solid var(--hint);
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 1.5px solid var(--hint);
             display: none;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
+            transition: background-color 0.14s ease, border-color 0.14s ease;
         }
 
         .checkbox.active {
@@ -277,28 +274,28 @@
         }
 
         .checkbox.checked {
-            background: var(--btn);
-            border-color: var(--btn);
+            background: var(--accent);
+            border-color: var(--accent);
         }
 
         .checkbox.checked::after {
             content: '';
             width: 5px;
-            height: 10px;
+            height: 9px;
             border: solid #ffffff;
-            border-width: 0 2.2px 2.2px 0;
+            border-width: 0 2px 2px 0;
             transform: rotate(45deg);
             margin-bottom: 2px;
         }
 
         .name-box {
-            background: rgba(59, 130, 246, 0.12);
-            border: 1px solid rgba(96, 165, 250, 0.22);
-            color: #f8fafc;
-            font-weight: 700;
+            background: var(--card-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 600;
             font-size: 14px;
-            padding: 6px 11px;
-            border-radius: 11px;
+            padding: 5px 10px;
+            border-radius: 8px;
             word-break: break-word;
             line-height: 1.3;
         }
@@ -307,9 +304,9 @@
             display: flex;
             flex-direction: column;
             align-items: flex-end;
-            gap: 3px;
+            gap: 2px;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
             flex-shrink: 0;
         }
 
@@ -332,13 +329,12 @@
 
         .btn {
             flex: 1;
-            padding: 11px 12px;
-            border-radius: 12px;
-            border: none;
+            padding: 9px 12px;
+            border-radius: 8px;
             font-weight: 600;
-            font-size: 13.5px;
+            font-size: 13px;
             cursor: pointer;
-            transition: transform 0.14s ease, background-color 0.18s ease, color 0.18s ease;
+            transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
         }
 
         .btn:active {
@@ -346,29 +342,40 @@
         }
 
         .btn-copy {
-            background: rgba(59, 130, 246, 0.2);
-            color: #93c5fd;
-            border: 1px solid rgba(59, 130, 246, 0.35);
+            background: var(--card-elevated);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-copy:hover {
+            background: #2b313a;
+            border-color: #484f58;
         }
 
         .btn-delete {
-            background: rgba(239, 68, 68, 0.14);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.28);
+            background: var(--danger-soft);
+            color: #ff7b72;
+            border: 1px solid rgba(248, 81, 73, 0.35);
+        }
+
+        .btn-delete:hover {
+            background: rgba(248, 81, 73, 0.24);
+            color: #ffffff;
         }
 
         .progress-header {
             display: flex;
             justify-content: space-between;
             font-size: 14px;
-            font-weight: 700;
+            font-weight: 600;
             margin-bottom: 10px;
         }
 
         .progress-bar {
             width: 100%;
             height: 8px;
-            background: rgba(255, 255, 255, 0.08);
+            background: var(--bg);
+            border: 1px solid var(--border);
             border-radius: 999px;
             overflow: hidden;
             margin-bottom: 12px;
@@ -377,9 +384,9 @@
         .progress-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, #3b82f6, #10b981);
+            background: var(--green-btn-hover);
             border-radius: 999px;
-            transition: width 0.25s ease;
+            transition: width 0.22s ease;
         }
 
         .progress-list {
@@ -400,12 +407,11 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: #0a1324;
-            padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+            background: var(--card);
+            padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
             display: none;
             z-index: 100;
-            box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
-            border-top: 1px solid var(--card-border);
+            border-top: 1px solid var(--border);
         }
 
         .bottom-panel.active {
@@ -413,17 +419,20 @@
         }
 
         .btn-delete-all {
-            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            background: #da3633;
             color: #ffffff;
-            padding: 14px;
-            border-radius: 14px;
-            border: none;
-            font-weight: 700;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(240, 246, 252, 0.12);
+            font-weight: 600;
             width: 100%;
-            font-size: 15px;
+            font-size: 14px;
             cursor: pointer;
-            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
-            transition: transform 0.14s ease;
+            transition: background-color 0.16s ease, transform 0.12s ease;
+        }
+
+        .btn-delete-all:hover {
+            background: #e5534b;
         }
 
         .btn-delete-all:active {
@@ -449,7 +458,7 @@
     <div id="tab-stats" class="tab-content active">
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-val" style="color: #60a5fa;" id="total-requests">0</div>
+                <div class="stat-val" style="color: #58a6ff;" id="total-requests">0</div>
                 <div class="stat-label">Всего заявок</div>
             </div>
             <div class="stat-card">
@@ -470,17 +479,17 @@
         </div>
 
         <div class="header-container">
-            <div style="font-size: 18px; font-weight: 700; letter-spacing: -0.2px;">Ссылки</div>
-            <button style="background: transparent; color: #60a5fa; border: none; font-size: 15px; font-weight: 600; cursor: pointer; padding: 4px 2px;" id="btn-edit" onclick="toggleEditMode()">Выбрать</button>
+            <div style="font-size: 16px; font-weight: 600;">Ссылки</div>
+            <button style="background: transparent; color: #58a6ff; border: none; font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px 2px;" id="btn-edit" onclick="toggleEditMode()">Выбрать</button>
         </div>
         <div id="list"><div class="loader">Загрузка данных...</div></div>
     </div>
 
     <div id="tab-create" class="tab-content">
-        <div style="font-size: 20px; font-weight: 700; margin-bottom: 14px;">Новые ссылки</div>
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">Новые ссылки</div>
         <textarea id="create-input" placeholder="Джо 3&#10;Tema Alt 2"></textarea>
         <button class="btn-create" onclick="startCreation()">🚀 Создать ссылки</button>
-        <div id="progress-area" style="display: none; margin-top: 18px; background: var(--card); padding: 16px; border-radius: 18px; border: 1px solid var(--card-border);">
+        <div id="progress-area" style="display: none; margin-top: 16px; background: var(--card); padding: 14px; border-radius: 10px; border: 1px solid var(--border);">
             <div class="progress-header"><span>Создание</span><span id="progress-percent">0%</span></div>
             <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
             <div class="progress-list" id="progress-list"></div>
@@ -488,17 +497,17 @@
     </div>
 
     <div id="tab-report" class="tab-content">
-        <div style="font-size: 20px; font-weight: 700; margin-bottom: 18px; text-align: center;">История заявок</div>
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px; text-align: center;">История заявок</div>
         <div id="report-list"><div class="loader">Загрузка...</div></div>
     </div>
 
     <div id="tab-unique" class="tab-content">
-        <div style="font-size: 20px; font-weight: 700; margin-bottom: 18px; text-align: center;">Уникализация фото</div>
-        <div style="background: var(--card); border-radius: 22px; padding: 30px 20px; text-align: center; border: 1px solid var(--card-border); box-shadow: 0 8px 24px rgba(0,0,0,0.25);">
-            <div style="font-size: 56px; margin-bottom: 18px;">🖼️</div>
-            <div style="font-size: 15px; color: var(--hint); margin-bottom: 24px; line-height: 1.55;">
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px; text-align: center;">Уникализация фото</div>
+        <div style="background: var(--card); border-radius: 10px; padding: 28px 18px; text-align: center; border: 1px solid var(--border);">
+            <div style="font-size: 52px; margin-bottom: 16px;">🖼️</div>
+            <div style="font-size: 14px; color: var(--hint); margin-bottom: 22px; line-height: 1.55;">
                 Чтобы уникализировать фото, отправь его в чат боту и в подписи напиши:<br><br>
-                <b style="color: #60a5fa; font-size: 18px;">Название 50</b><br>
+                <b style="color: var(--text); font-size: 17px;">Название 50</b><br>
                 (где 50 — количество копий)
             </div>
             <button class="btn-create" onclick="tg.close()">Понятно, в чат</button>
@@ -638,12 +647,12 @@
                 if (!data.history || data.history.length === 0) { listEl.innerHTML = "<div style='text-align:center; padding:20px; color:var(--hint);'>Нет данных</div>"; return; }
                 let html = "";
                 data.history.forEach(cycle => {
-                    const totalColor = cycle.total > 0 ? "#60a5fa" : "var(--hint)";
-                    html += `<div class="card" style="padding: 16px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(96, 165, 250, 0.12); padding-bottom: 10px;">
+                    const totalColor = cycle.total > 0 ? "#58a6ff" : "var(--hint)";
+                    html += `<div class="card" style="padding: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
                             <div style="font-size: 13px; font-weight: 600; color: var(--hint);">${escapeAttr(cycle.period)}</div>
-                            <div style="font-size: 18px; font-weight: 800; color: ${totalColor};">${cycle.total} заявок</div>
-                        </div><div style="display: flex; flex-direction: column; gap: 8px;">`;
+                            <div style="font-size: 17px; font-weight: 700; color: ${totalColor};">${cycle.total} заявок</div>
+                        </div><div style="display: flex; flex-direction: column; gap: 7px;">`;
                     if (cycle.details.length === 0) { html += `<div style="font-size: 13px; color: var(--hint); font-style: italic;">Нет заявок</div>`; } 
                     else {
                         cycle.details.forEach(item => {
@@ -679,7 +688,7 @@
 
             for (let task of tasks) {
                 const taskEl = document.getElementById(`task-${task.name}`);
-                if (taskEl) { taskEl.classList.add('active'); taskEl.style.color = '#60a5fa'; taskEl.style.fontWeight = 'bold'; }
+                if (taskEl) { taskEl.classList.add('active'); taskEl.style.color = '#58a6ff'; taskEl.style.fontWeight = 'bold'; }
 
                 for (let i = 1; i <= task.count; i++) {
                     try {
