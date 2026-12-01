@@ -7,21 +7,21 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: #0d1117;
-            --card: #161b22;
-            --card-elevated: #21262d;
-            --border: #30363d;
-            --border-subtle: rgba(240, 246, 252, 0.1);
-            --text: #e6edf3;
-            --hint: #8b949e;
-            --accent: #2f81f7;
-            --accent-soft: rgba(47, 129, 247, 0.15);
+            --bg: #0b111b;
+            --card: #121b2b;
+            --card-elevated: #1a263b;
+            --border: #25344d;
+            --border-hover: #354b6e;
+            --text: #eef4fb;
+            --hint: #8b9bb4;
+            --accent: #388bfd;
+            --accent-soft: rgba(56, 139, 253, 0.16);
             --green-btn: #238636;
             --green-btn-hover: #2ea043;
             --success: #3fb950;
             --warn: #d29922;
             --danger: #f85149;
-            --danger-soft: rgba(248, 81, 73, 0.14);
+            --danger-soft: rgba(248, 81, 73, 0.15);
         }
 
         * {
@@ -34,7 +34,7 @@
             padding: 0;
             background-color: var(--bg);
             color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
         }
@@ -48,7 +48,7 @@
             display: flex;
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 3px;
             margin-bottom: 16px;
             gap: 3px;
@@ -57,10 +57,10 @@
         .tab {
             flex: 1;
             text-align: center;
-            padding: 8px 6px;
-            font-weight: 600;
+            padding: 9px 6px;
+            font-weight: 700;
             font-size: 13px;
-            border-radius: 7px;
+            border-radius: 9px;
             cursor: pointer;
             color: var(--hint);
             white-space: nowrap;
@@ -74,7 +74,7 @@
         .tab.active {
             background: var(--card-elevated);
             color: var(--text);
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-hover);
         }
 
         .tab-content {
@@ -94,8 +94,8 @@
 
         .stat-card {
             background: var(--card);
-            padding: 12px 8px;
-            border-radius: 10px;
+            padding: 13px 8px;
+            border-radius: 12px;
             text-align: center;
             border: 1px solid var(--border);
             transition: border-color 0.16s ease, transform 0.12s ease;
@@ -103,69 +103,72 @@
 
         .stat-card:active {
             transform: scale(0.98);
-            border-color: #484f58;
+            border-color: var(--border-hover);
         }
 
         .stat-val {
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: -0.4px;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
             margin-bottom: 3px;
         }
 
         .stat-label {
             font-size: 11px;
+            font-weight: 600;
             color: var(--hint);
             line-height: 1.3;
         }
 
-        .search-container {
-            position: relative;
+        /* Поиск — отдельный блок с иконкой в потоке, чтобы лупа никогда не заезжала на текст */
+        .search-box {
             display: flex;
             align-items: center;
             width: 100%;
-            margin-bottom: 14px;
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 13px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 16px;
-            height: 16px;
-            fill: var(--hint);
-            pointer-events: none;
-            transition: fill 0.16s ease;
-            flex-shrink: 0;
-        }
-
-        .search-input {
-            display: block;
-            width: 100%;
-            padding: 11px 14px 11px 38px;
-            border-radius: 10px;
+            padding: 0 14px;
+            border-radius: 12px;
             border: 1px solid var(--border);
-            background: var(--bg);
-            color: var(--text);
-            font-size: 15px;
-            line-height: 1.3;
-            outline: none;
+            background: var(--card);
+            margin-bottom: 14px;
             transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
         }
 
-        .search-input::placeholder {
-            color: var(--hint);
-        }
-
-        .search-input:focus {
-            background: var(--card);
+        .search-box:focus-within {
+            background: var(--card-elevated);
             border-color: var(--accent);
             box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
-        .search-container:focus-within .search-icon {
+        .search-icon {
+            width: 17px;
+            height: 17px;
+            margin-right: 11px;
+            fill: var(--hint);
+            flex-shrink: 0;
+            transition: fill 0.16s ease;
+        }
+
+        .search-box:focus-within .search-icon {
             fill: var(--accent);
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            padding: 12px 0;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.3;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: var(--hint);
+            font-weight: 500;
         }
 
         textarea,
@@ -173,11 +176,12 @@
         input[type="number"] {
             width: 100%;
             padding: 12px 14px;
-            border-radius: 10px;
+            border-radius: 12px;
             border: 1px solid var(--border);
-            background: var(--bg);
+            background: var(--card);
             color: var(--text);
             font-size: 15px;
+            font-weight: 600;
             margin-bottom: 12px;
             outline: none;
             transition: border-color 0.16s ease, box-shadow 0.16s ease;
@@ -192,6 +196,7 @@
         textarea {
             min-height: 120px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 600;
             line-height: 1.5;
             resize: vertical;
         }
@@ -201,9 +206,9 @@
             padding: 13px 16px;
             background: var(--green-btn);
             color: #ffffff;
-            border: 1px solid rgba(240, 246, 252, 0.12);
-            border-radius: 10px;
-            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            font-weight: 700;
             font-size: 15px;
             cursor: pointer;
             transition: background-color 0.16s ease, transform 0.12s ease;
@@ -225,9 +230,31 @@
             padding: 0 2px;
         }
 
+        .header-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-title {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+
+        .header-count {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--hint);
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
         .card {
             background: var(--card);
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 14px;
             margin-bottom: 10px;
             display: flex;
@@ -239,7 +266,7 @@
 
         .card.selected {
             border-color: var(--accent);
-            background: rgba(47, 129, 247, 0.08);
+            background: rgba(56, 139, 253, 0.1);
         }
 
         .card-header {
@@ -283,30 +310,43 @@
             width: 5px;
             height: 9px;
             border: solid #ffffff;
-            border-width: 0 2px 2px 0;
+            border-width: 0 2.2px 2.2px 0;
             transform: rotate(45deg);
             margin-bottom: 2px;
         }
 
         .name-box {
             background: var(--card-elevated);
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-hover);
             color: var(--text);
-            font-weight: 600;
+            font-weight: 800;
             font-size: 14px;
-            padding: 5px 10px;
-            border-radius: 8px;
+            padding: 6px 11px;
+            border-radius: 9px;
             word-break: break-word;
             line-height: 1.3;
+        }
+
+        .card-url {
+            font-size: 12px;
+            font-weight: 600;
+            color: #79c0ff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-url.empty {
+            color: var(--hint);
         }
 
         .stats {
             display: flex;
             flex-direction: column;
             align-items: flex-end;
-            gap: 2px;
+            gap: 3px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             flex-shrink: 0;
         }
 
@@ -329,9 +369,9 @@
 
         .btn {
             flex: 1;
-            padding: 9px 12px;
-            border-radius: 8px;
-            font-weight: 600;
+            padding: 10px 12px;
+            border-radius: 9px;
+            font-weight: 700;
             font-size: 13px;
             cursor: pointer;
             transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
@@ -344,22 +384,21 @@
         .btn-copy {
             background: var(--card-elevated);
             color: var(--text);
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-hover);
         }
 
         .btn-copy:hover {
-            background: #2b313a;
-            border-color: #484f58;
+            background: #22324d;
         }
 
         .btn-delete {
             background: var(--danger-soft);
             color: #ff7b72;
-            border: 1px solid rgba(248, 81, 73, 0.35);
+            border: 1px solid rgba(248, 81, 73, 0.36);
         }
 
         .btn-delete:hover {
-            background: rgba(248, 81, 73, 0.24);
+            background: rgba(248, 81, 73, 0.25);
             color: #ffffff;
         }
 
@@ -367,7 +406,7 @@
             display: flex;
             justify-content: space-between;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 10px;
         }
 
@@ -394,6 +433,7 @@
             flex-direction: column;
             gap: 6px;
             font-size: 13px;
+            font-weight: 600;
         }
 
         .progress-item {
@@ -423,8 +463,8 @@
             color: #ffffff;
             padding: 12px;
             border-radius: 10px;
-            border: 1px solid rgba(240, 246, 252, 0.12);
-            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-weight: 700;
             width: 100%;
             font-size: 14px;
             cursor: pointer;
@@ -444,6 +484,7 @@
             padding: 28px 16px;
             color: var(--hint);
             font-size: 14px;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -471,7 +512,7 @@
             </div>
         </div>
         
-        <div class="search-container">
+        <div class="search-box">
             <svg class="search-icon" viewBox="0 0 24 24">
                 <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
             </svg>
@@ -479,17 +520,20 @@
         </div>
 
         <div class="header-container">
-            <div style="font-size: 16px; font-weight: 600;">Ссылки</div>
-            <button style="background: transparent; color: #58a6ff; border: none; font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px 2px;" id="btn-edit" onclick="toggleEditMode()">Выбрать</button>
+            <div class="header-title-wrap">
+                <div class="header-title">Ссылки</div>
+                <span class="header-count" id="links-count">0</span>
+            </div>
+            <button style="background: transparent; color: #58a6ff; border: none; font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px 2px;" id="btn-edit" onclick="toggleEditMode()">Выбрать</button>
         </div>
         <div id="list"><div class="loader">Загрузка данных...</div></div>
     </div>
 
     <div id="tab-create" class="tab-content">
-        <div style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">Новые ссылки</div>
+        <div style="font-size: 18px; font-weight: 800; margin-bottom: 12px;">Новые ссылки</div>
         <textarea id="create-input" placeholder="Джо 3&#10;Tema Alt 2"></textarea>
         <button class="btn-create" onclick="startCreation()">🚀 Создать ссылки</button>
-        <div id="progress-area" style="display: none; margin-top: 16px; background: var(--card); padding: 14px; border-radius: 10px; border: 1px solid var(--border);">
+        <div id="progress-area" style="display: none; margin-top: 16px; background: var(--card); padding: 14px; border-radius: 12px; border: 1px solid var(--border);">
             <div class="progress-header"><span>Создание</span><span id="progress-percent">0%</span></div>
             <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
             <div class="progress-list" id="progress-list"></div>
@@ -497,17 +541,17 @@
     </div>
 
     <div id="tab-report" class="tab-content">
-        <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px; text-align: center;">История заявок</div>
+        <div style="font-size: 18px; font-weight: 800; margin-bottom: 16px; text-align: center;">История заявок</div>
         <div id="report-list"><div class="loader">Загрузка...</div></div>
     </div>
 
     <div id="tab-unique" class="tab-content">
-        <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px; text-align: center;">Уникализация фото</div>
-        <div style="background: var(--card); border-radius: 10px; padding: 28px 18px; text-align: center; border: 1px solid var(--border);">
+        <div style="font-size: 18px; font-weight: 800; margin-bottom: 16px; text-align: center;">Уникализация фото</div>
+        <div style="background: var(--card); border-radius: 12px; padding: 28px 18px; text-align: center; border: 1px solid var(--border);">
             <div style="font-size: 52px; margin-bottom: 16px;">🖼️</div>
-            <div style="font-size: 14px; color: var(--hint); margin-bottom: 22px; line-height: 1.55;">
+            <div style="font-size: 14px; font-weight: 600; color: var(--hint); margin-bottom: 22px; line-height: 1.55;">
                 Чтобы уникализировать фото, отправь его в чат боту и в подписи напиши:<br><br>
-                <b style="color: var(--text); font-size: 17px;">Название 50</b><br>
+                <b style="color: var(--text); font-size: 17px; font-weight: 800;">Название 50</b><br>
                 (где 50 — количество копий)
             </div>
             <button class="btn-create" onclick="tg.close()">Понятно, в чат</button>
@@ -592,6 +636,9 @@
 
         function renderList() {
             const listEl = document.getElementById('list');
+            const countEl = document.getElementById('links-count');
+            if (countEl) countEl.innerText = filteredData.length;
+
             if (filteredData.length === 0) { listEl.innerHTML = "<div style='text-align:center; padding:20px; color:var(--hint);'>Ничего не найдено</div>"; return; }
             
             filteredData.sort((a, b) => b.requests - a.requests);
@@ -616,7 +663,7 @@
                                 <span class="join">Вступили: ${item.joins}</span>
                             </div>
                         </div>
-                        <div style="font-size: 12px; color: var(--hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${safeUrl || 'Ссылка не найдена'}</div>
+                        <div class="card-url ${safeUrl ? '' : 'empty'}">${safeUrl || 'Ссылка не найдена'}</div>
                         <div class="actions ${isEditMode ? 'hidden' : ''}">
                             <button class="btn btn-copy" data-url="${safeUrl}" onclick="event.stopPropagation(); copyLink(this.dataset.url)">Скопировать</button>
                             <button class="btn btn-delete" data-name="${safeName}" onclick="event.stopPropagation(); deleteSingle(this.dataset.name)">Удалить</button>
@@ -650,13 +697,13 @@
                     const totalColor = cycle.total > 0 ? "#58a6ff" : "var(--hint)";
                     html += `<div class="card" style="padding: 14px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
-                            <div style="font-size: 13px; font-weight: 600; color: var(--hint);">${escapeAttr(cycle.period)}</div>
-                            <div style="font-size: 17px; font-weight: 700; color: ${totalColor};">${cycle.total} заявок</div>
+                            <div style="font-size: 13px; font-weight: 700; color: var(--hint);">${escapeAttr(cycle.period)}</div>
+                            <div style="font-size: 17px; font-weight: 800; color: ${totalColor};">${cycle.total} заявок</div>
                         </div><div style="display: flex; flex-direction: column; gap: 7px;">`;
                     if (cycle.details.length === 0) { html += `<div style="font-size: 13px; color: var(--hint); font-style: italic;">Нет заявок</div>`; } 
                     else {
                         cycle.details.forEach(item => {
-                            html += `<div style="display: flex; justify-content: space-between; font-size: 13px;"><div style="color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%;">${escapeAttr(item.link)}</div><div style="font-weight: 700; color: var(--success);">+${item.count}</div></div>`;
+                            html += `<div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600;"><div style="color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%;">${escapeAttr(item.link)}</div><div style="font-weight: 800; color: var(--success);">+${item.count}</div></div>`;
                         });
                     }
                     html += `</div></div>`;
