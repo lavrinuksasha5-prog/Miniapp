@@ -41,17 +41,21 @@
             padding: 4px;
             margin-bottom: 20px;
             border: 1px solid var(--border);
+            overflow-x: auto;
+            scrollbar-width: none;
         }
+        .tabs::-webkit-scrollbar { display: none; }
         .tab {
             flex: 1;
             text-align: center;
             padding: 10px 8px;
             font-weight: 600;
-            font-size: 13px;
+            font-size: 12px;
             border-radius: var(--radius-sm);
             color: var(--text-muted);
             cursor: pointer;
             transition: all 0.2s ease;
+            white-space: nowrap;
         }
         .tab.active {
             background: var(--surface-hover);
@@ -218,14 +222,47 @@
         .progress-fill { height: 100%; background: var(--accent-green); width: 0%; transition: width 0.3s ease; }
         
         .loader { text-align: center; padding: 30px; color: var(--text-muted); font-size: 14px; }
+
+        /* Вкладка История */
+        .history-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        .history-date {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--accent-blue);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .history-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .history-row span:first-child { font-weight: 500; }
+        .history-row span:last-child { font-weight: 800; font-size: 15px; color: var(--text-main); }
+        
+        .hist-green { color: var(--accent-green) !important; }
+        .hist-red { color: var(--accent-red) !important; }
+        .hist-orange { color: var(--accent-orange) !important; }
     </style>
 </head>
 <body>
 
     <div class="tabs">
-        <div class="tab active" onclick="switchTab('stats')">📊 Статистика</div>
+        <div class="tab active" onclick="switchTab('stats')">📊 Стат-ка</div>
         <div class="tab" onclick="switchTab('create')">➕ Создать</div>
         <div class="tab" onclick="switchTab('report')">📅 Отчет</div>
+        <div class="tab" onclick="switchTab('history')">📜 История</div>
         <div class="tab" onclick="switchTab('unique')">✨ Фото</div>
     </div>
 
@@ -301,6 +338,12 @@
         <div id="report-list"><div class="loader">Загрузка...</div></div>
     </div>
 
+    <!-- ВКЛАДКА ИСТОРИЯ -->
+    <div id="tab-history" class="tab-content">
+        <div style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">История по дням</div>
+        <div id="history-list"><div class="loader">Загрузка...</div></div>
+    </div>
+
     <!-- ВКЛАДКА ФОТО -->
     <div id="tab-unique" class="tab-content">
         <div style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">Уникализация фото</div>
@@ -322,7 +365,6 @@
     <script>
         const tg = window.Telegram.WebApp; 
         tg.expand();
-        // ССЫЛКА НА ТВОЙ СЕРВЕР RAILWAY
         const API_URL = "https://worker-production-b9f1.up.railway.app"; 
         
         let activeTab = 'stats';
@@ -354,8 +396,13 @@
                 document.getElementById('tab-report').classList.add('active');
                 document.getElementById('bottom-panel').classList.remove('active');
                 fetchReport();
-            } else if (tab === 'unique') {
+            } else if (tab === 'history') {
                 document.querySelectorAll('.tab')[3].classList.add('active');
+                document.getElementById('tab-history').classList.add('active');
+                document.getElementById('bottom-panel').classList.remove('active');
+                fetchHistory();
+            } else if (tab === 'unique') {
+                document.querySelectorAll('.tab')[4].classList.add('active');
                 document.getElementById('tab-unique').classList.add('active');
                 document.getElementById('bottom-panel').classList.remove('active');
             }
@@ -437,6 +484,47 @@
             }
         }
 
+        async function fetchHistory() {
+            const listEl = document.getElementById('history-list');
+            listEl.innerHTML = "<div class='loader'>Загрузка...</div>";
+            try {
+                const res = await fetch(`${API_URL}/api/history`);
+                const data = await res.json();
+                
+                if (!data || data.length === 0) {
+                    listEl.innerHTML = "<div class='loader'>История пока пуста. Она появится после первого отчета в 07:00.</div>";
+                    return;
+                }
+
+                let html = "";
+                data.forEach(day => {
+                    html += `
+                    <div class="history-card">
+                        <div class="history-date">📅 ${day.date_str}</div>
+                        <div class="history-row">
+                            <span>➕ Зашло за сутки:</span>
+                            <span class="hist-green">${day.total_joined}</span>
+                        </div>
+                        <div class="history-row">
+                            <span>✅ Осталось в канале:</span>
+                            <span class="hist-orange">${day.stayed_today}</span>
+                        </div>
+                        <div class="history-row">
+                            <span>🚪 Ушло из сегодняшних:</span>
+                            <span class="hist-red">${day.left_today} (${day.churn_pct}%)</span>
+                        </div>
+                        <div class="history-row">
+                            <span>📉 Всего отписалось:</span>
+                            <span class="hist-red">${day.all_left}</span>
+                        </div>
+                    </div>`;
+                });
+                listEl.innerHTML = html;
+            } catch (e) {
+                listEl.innerHTML = "<div class='loader'>Ошибка загрузки истории</div>";
+            }
+        }
+
         async function fetchSettings() {
             try {
                 const res = await fetch(`${API_URL}/api/settings`);
@@ -505,122 +593,3 @@
         async function startCreation() {
             const text = document.getElementById('create-input').value.trim();
             if (!text) return tg.showAlert("Введи список");
-            const lines = text.split('\n').filter(l => l.trim());
-            const tasks = [];
-            for (let line of lines) {
-                const match = line.match(/^(.+?)\s+(\d+)$/);
-                if (match) tasks.push({ name: match[1].trim(), count: parseInt(match[2]) });
-            }
-            if (tasks.length === 0) return tg.showAlert("Неверный формат");
-
-            document.getElementById('progress-area').style.display = 'block';
-            document.getElementById('progress-fill').style.width = '0%';
-            document.getElementById('progress-percent').innerText = '0%';
-            
-            let totalLinks = tasks.reduce((sum, t) => sum + t.count, 0);
-            let createdLinks = 0;
-            let listHtml = '';
-            tasks.forEach(t => { listHtml += `<div id="task-${escapeAttr(t.name)}" style="display:flex; justify-content:space-between;"><span>${escapeAttr(t.name)}</span><span>0/${t.count}</span></div>`; });
-            document.getElementById('progress-list').innerHTML = listHtml;
-
-            for (let task of tasks) {
-                const taskEl = document.getElementById(`task-${task.name}`);
-                if (taskEl) { taskEl.style.color = 'var(--accent-blue)'; taskEl.style.fontWeight = 'bold'; }
-
-                for (let i = 1; i <= task.count; i++) {
-                    try {
-                        const response = await fetch(`${API_URL}/api/create_single`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ name: task.name, index: i, count: task.count })
-                        });
-                        const result = await response.json();
-                        if (result.status === 'ok') {
-                            createdLinks++;
-                            const percent = Math.round((createdLinks / totalLinks) * 100);
-                            document.getElementById('progress-percent').innerText = percent + '%';
-                            document.getElementById('progress-fill').style.width = percent + '%';
-                            if (taskEl) taskEl.innerHTML = `<span>${escapeAttr(task.name)}</span><span style="color:var(--accent-green);">${i}/${task.count} ✅</span>`;
-                        }
-                    } catch (e) { console.error(e); }
-                }
-            }
-            tg.showAlert("Все ссылки созданы!");
-            document.getElementById('create-input').value = '';
-            setTimeout(() => { document.getElementById('progress-area').style.display = 'none'; }, 3000);
-            fetchStats(); fetchDashboard();
-        }
-
-        function toggleEditMode() {
-            isEditMode = !isEditMode;
-            document.getElementById('btn-edit').innerText = isEditMode ? 'Отмена' : 'Выбрать';
-            document.getElementById('bottom-panel').classList.toggle('active', isEditMode);
-            if (!isEditMode) selectedItems.clear();
-            updateDeleteButton(); renderList();
-        }
-
-        function handleCardClick(event, name) {
-            if (!isEditMode) return;
-            if (selectedItems.has(name)) selectedItems.delete(name);
-            else selectedItems.add(name);
-            updateDeleteButton(); renderList();
-        }
-
-        function updateDeleteButton() { 
-            document.getElementById('btn-delete-all').innerText = `Удалить выбранные (${selectedItems.size})`; 
-        }
-
-        async function deleteSelected() {
-            if (selectedItems.size === 0) return;
-            if (!confirm(`Удалить ${selectedItems.size} ссылок?`)) return;
-            document.getElementById('btn-delete-all').innerText = "Удаляю...";
-            try {
-                const res = await fetch(`${API_URL}/api/delete`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ names: Array.from(selectedItems) })
-                });
-                const result = await res.json();
-                if (result.status === 'ok') {
-                    tg.showAlert(`Удалено: ${result.deleted}`);
-                    selectedItems.clear(); isEditMode = false;
-                    document.getElementById('btn-edit').innerText = 'Выбрать';
-                    document.getElementById('bottom-panel').classList.remove('active');
-                    fetchStats(); fetchDashboard();
-                }
-            } catch (e) { tg.showAlert("Ошибка сети"); }
-            updateDeleteButton();
-        }
-
-        async function deleteSingle(name) {
-            if (!confirm(`Удалить ${name}?`)) return;
-            try {
-                const res = await fetch(`${API_URL}/api/delete`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ names: [name] })
-                });
-                if (res.ok) { tg.showAlert("Ссылка удалена"); fetchStats(); fetchDashboard(); }
-            } catch (e) { tg.showAlert("Ошибка сети"); }
-        }
-
-        function copyLink(url) {
-            if (!url) return tg.showAlert("Ссылка не найдена");
-            navigator.clipboard.writeText(url).then(() => {
-                tg.HapticFeedback.notificationOccurred('success');
-                tg.showAlert("Ссылка скопирована!");
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            fetchStats(); fetchDashboard(); fetchSettings();
-            setInterval(() => {
-                if (activeTab === 'stats') {
-                    fetchStats();
-                    fetchDashboard();
-                }
-            }, 5000);
-        });
-    </script>
-</body>
-</html>
