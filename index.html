@@ -593,3 +593,70 @@
         async function startCreation() {
             const text = document.getElementById('create-input').value.trim();
             if (!text) return tg.showAlert("Введи список");
+            const lines = text.split('\n').filter(l => l.trim());
+            const tasks = [];
+            for (let line of lines) {
+                const match = line.match(/^(.+?)\s+(\d+)$/);
+                if (match) tasks.push({ name: match[1].trim(), count: parseInt(match[2]) });
+            }
+            if (tasks.length === 0) return tg.showAlert("Неверный формат");
+
+            document.getElementById('progress-area').style.display = 'block';
+            document.getElementById('progress-fill').style.width = '0%';
+            document.getElementById('progress-percent').innerText = '0%';
+            
+            let totalLinks = tasks.reduce((sum, t) => sum + t.count, 0);
+            let createdLinks = 0;
+            let listHtml = '';
+            tasks.forEach(t => { listHtml += `<div id="task-${escapeAttr(t.name)}" style="display:flex; justify-content:space-between;"><span>${escapeAttr(t.name)}</span><span>0/${t.count}</span></div>`; });
+            document.getElementById('progress-list').innerHTML = listHtml;
+
+            for (let task of tasks) {
+                const taskEl = document.getElementById(`task-${task.name}`);
+                if (taskEl) { taskEl.style.color = 'var(--accent-blue)'; taskEl.style.fontWeight = 'bold'; }
+
+                for (let i = 1; i <= task.count; i++) {
+                    try {
+                        const response = await fetch(`${API_URL}/api/create_single`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ name: task.name, index: i, count: task.count })
+                        });
+                        const result = await response.json();
+                        if (result.status === 'ok') {
+                            createdLinks++;
+                            const percent = Math.round((createdLinks / totalLinks) * 100);
+                            document.getElementById('progress-percent').innerText = percent + '%';
+                            document.getElementById('progress-fill').style.width = percent + '%';
+                            if (taskEl) taskEl.innerHTML = `<span>${escapeAttr(task.name)}</span><span style="color:var(--accent-green);">${i}/${task.count} ✅</span>`;
+                        }
+                    } catch (e) { console.error(e); }
+                }
+            }
+            tg.showAlert("Все ссылки созданы!");
+            document.getElementById('create-input').value = '';
+            setTimeout(() => { document.getElementById('progress-area').style.display = 'none'; }, 3000);
+            fetchStats(); fetchDashboard();
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            document.getElementById('btn-edit').innerText = isEditMode ? 'Отмена' : 'Выбрать';
+            document.getElementById('bottom-panel').classList.toggle('active', isEditMode);
+            if (!isEditMode) selectedItems.clear();
+            updateDeleteButton(); renderList();
+        }
+
+        function handleCardClick(event, name) {
+            if (!isEditMode) return;
+            if (selectedItems.has(name)) selectedItems.delete(name);
+            else selectedItems.add(name);
+            updateDeleteButton(); renderList();
+        }
+
+        function updateDeleteButton() { 
+            document.getElementById('btn-delete-all').innerText = `Удалить выбранные (${selectedItems.size})`; 
+        }
+
+        async function deleteSelected() {
+            if (selectedItems.size === 0) return;
