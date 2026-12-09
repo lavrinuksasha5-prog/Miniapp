@@ -325,13 +325,15 @@
 
         async function fetchHistory() {
             const listEl = document.getElementById('history-list');
-            listEl.innerHTML = "<div class='loader'>Загрузка...</div>";
+            // Не показываем "Загрузка...", чтобы не мигало при автообновлении
+            if (listEl.querySelector('.loader')) listEl.innerHTML = "<div class='loader'>Загрузка...</div>";
+            
             try {
                 const res = await fetch(`${API_URL}/api/history`);
                 const data = await res.json();
                 
                 if (!data || data.length === 0) {
-                    listEl.innerHTML = "<div class='loader'>История пока пуста. Она появится после первого отчета в 07:00.</div>";
+                    listEl.innerHTML = "<div class='loader'>История пока пуста.</div>";
                     return;
                 }
 
@@ -360,7 +362,7 @@
                 });
                 listEl.innerHTML = html;
             } catch (e) {
-                listEl.innerHTML = "<div class='loader'>Ошибка загрузки истории</div>";
+                if (listEl.querySelector('.loader')) listEl.innerHTML = "<div class='loader'>Ошибка загрузки</div>";
             }
         }
 
@@ -545,6 +547,9 @@
                 if (activeTab === 'stats') {
                     fetchStats();
                     fetchDashboard();
+                }
+                if (activeTab === 'history') {
+                    fetchHistory();
                 }
             }, 5000);
         });
