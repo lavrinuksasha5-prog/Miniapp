@@ -7,250 +7,91 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: #0b0e14;
-            --surface: #151b26;
-            --surface-hover: #1c2433;
-            --border: #232d3f;
-            --text-main: #f0f6fc;
-            --text-muted: #8b949e;
-            --accent-blue: #3b82f6;
-            --accent-green: #2ea043;
-            --accent-red: #ef4444;
-            --accent-orange: #f59e0b;
-            --radius-lg: 16px;
-            --radius-md: 12px;
-            --radius-sm: 8px;
+            --bg: #0b0e14; --surface: #151b26; --surface-hover: #1c2433; --border: #232d3f;
+            --text-main: #f0f6fc; --text-muted: #8b949e; --accent-blue: #3b82f6;
+            --accent-green: #2ea043; --accent-red: #ef4444; --accent-orange: #f59e0b;
+            --radius-lg: 16px; --radius-md: 12px; --radius-sm: 8px;
         }
-
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 16px 16px 100px 16px; background-color: var(--bg); color: var(--text-main); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
         
-        body {
-            margin: 0;
-            padding: 16px 16px 100px 16px;
-            background-color: var(--bg);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* Табы */
-        .tabs {
-            display: flex;
-            background: var(--surface);
-            border-radius: var(--radius-md);
-            padding: 4px;
-            margin-bottom: 20px;
-            border: 1px solid var(--border);
-            overflow-x: auto;
-            scrollbar-width: none;
-        }
+        .tabs { display: flex; background: var(--surface); border-radius: var(--radius-md); padding: 4px; margin-bottom: 20px; border: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
         .tabs::-webkit-scrollbar { display: none; }
-        .tab {
-            flex: 1;
-            text-align: center;
-            padding: 10px 8px;
-            font-weight: 600;
-            font-size: 12px;
-            border-radius: var(--radius-sm);
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-        }
-        .tab.active {
-            background: var(--surface-hover);
-            color: var(--text-main);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        }
+        .tab { flex: 1; text-align: center; padding: 10px 8px; font-weight: 600; font-size: 12px; border-radius: var(--radius-sm); color: var(--text-muted); cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+        .tab.active { background: var(--surface-hover); color: var(--text-main); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
         .tab-content { display: none; animation: fadeIn 0.2s ease; }
         .tab-content.active { display: block; }
-
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* Настройки */
-        .settings-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--surface);
-            padding: 12px 16px;
-            border-radius: var(--radius-md);
-            margin-bottom: 16px;
-            border: 1px solid var(--border);
-        }
+        
+        .settings-bar { display: flex; justify-content: space-between; align-items: center; background: var(--surface); padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 16px; border: 1px solid var(--border); }
         .settings-title { font-size: 14px; font-weight: 600; }
         .settings-controls { display: flex; align-items: center; gap: 12px; }
-        .settings-input {
-            width: 55px;
-            padding: 8px;
-            text-align: center;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            color: var(--text-main);
-            font-size: 13px;
-            outline: none;
-        }
+        .settings-input { width: 55px; padding: 8px; text-align: center; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-main); font-size: 13px; outline: none; }
         
-        /* Переключатель */
         .switch { position: relative; display: inline-block; width: 46px; height: 26px; }
         .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #3f3f46; transition: .3s; border-radius: 26px;
-        }
-        .slider:before {
-            position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
-            background-color: white; transition: .3s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #3f3f46; transition: .3s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
         input:checked + .slider { background-color: var(--accent-green); }
         input:checked + .slider:before { transform: translateX(20px); }
 
-        /* Сетка карточек */
         .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
         .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
-        
-        .stat-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 16px 12px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            min-height: 90px;
-            transition: transform 0.1s ease;
-        }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 90px; transition: transform 0.1s ease; }
         .stat-card:active { transform: scale(0.98); }
-        
         .stat-value { font-size: 24px; font-weight: 800; margin-bottom: 4px; line-height: 1; }
         .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 500; line-height: 1.3; }
-        
         .text-blue { color: var(--accent-blue); }
         .text-green { color: var(--accent-green); }
         .text-orange { color: var(--accent-orange); }
         .text-red { color: var(--accent-red); }
-
-        /* Карточки отписок */
-        .leave-card {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.2);
-            border-radius: var(--radius-lg);
-            padding: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        
+        .leave-card { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-lg); padding: 16px; display: flex; justify-content: space-between; align-items: center; }
         .leave-card .label { font-size: 13px; font-weight: 500; color: var(--text-main); line-height: 1.3; max-width: 75%; }
         .leave-card .value { font-size: 20px; font-weight: 800; }
 
-        /* Поиск и список */
-        .search-input {
-            width: 100%;
-            padding: 14px 16px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            color: var(--text-main);
-            font-size: 15px;
-            margin-bottom: 16px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
+        .search-input { width: 100%; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-main); font-size: 15px; margin-bottom: 16px; outline: none; transition: border-color 0.2s; }
         .search-input:focus { border-color: var(--accent-blue); }
 
         .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; }
         .header-title { font-size: 16px; font-weight: 700; }
         .btn-text { background: none; border: none; color: var(--accent-blue); font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px; }
 
-        /* Карточка ссылки */
-        .link-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 16px;
-            margin-bottom: 10px;
-            transition: border-color 0.2s;
-        }
+        .link-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 10px; transition: border-color 0.2s; }
         .link-card.selected { border-color: var(--accent-blue); background: rgba(59, 130, 246, 0.05); }
         .link-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
         
-        .checkbox {
-            width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border);
-            display: none; align-items: center; justify-content: center; flex-shrink: 0;
-            transition: all 0.2s;
-        }
+        .checkbox { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border); display: none; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
         .checkbox.active { display: flex; }
         .checkbox.checked { background: var(--accent-blue); border-color: var(--accent-blue); }
-        .checkbox.checked::after {
-            content: ''; width: 5px; height: 9px; border: solid white; border-width: 0 2px 2px 0;
-            transform: rotate(45deg); margin-bottom: 2px;
-        }
-
+        .checkbox.checked::after { content: ''; width: 5px; height: 9px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-bottom: 2px; }
         .link-name { background: var(--surface-hover); padding: 6px 12px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; word-break: break-word; line-height: 1.4; }
         .link-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; font-size: 12px; font-weight: 600; }
         .link-url { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         
         .actions { display: flex; gap: 8px; }
-        .btn {
-            flex: 1; padding: 10px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
-            cursor: pointer; border: none; transition: opacity 0.2s, transform 0.1s;
-        }
+        .btn { flex: 1; padding: 10px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: opacity 0.2s, transform 0.1s; }
         .btn:active { transform: scale(0.98); }
         .btn-primary { background: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border); }
         .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
         .btn-green { background: var(--accent-green); color: white; }
 
-        /* Нижняя панель */
-        .bottom-panel {
-            position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
-            padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); display: none;
-            z-index: 100; border-top: 1px solid var(--border);
-        }
+        .bottom-panel { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); display: none; z-index: 100; border-top: 1px solid var(--border); }
         .bottom-panel.active { display: block; }
         .btn-delete-all { width: 100%; padding: 14px; background: var(--accent-red); color: white; border: none; border-radius: var(--radius-md); font-size: 15px; font-weight: 600; cursor: pointer; }
 
-        /* Создание и отчеты */
-        textarea {
-            width: 100%; min-height: 140px; padding: 16px; background: var(--surface);
-            border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-main);
-            font-size: 15px; font-family: monospace; margin-bottom: 16px; outline: none; resize: vertical;
-        }
+        textarea { width: 100%; min-height: 140px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-main); font-size: 15px; font-family: monospace; margin-bottom: 16px; outline: none; resize: vertical; }
         .progress-box { background: var(--surface); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-top: 16px; }
         .progress-bar { width: 100%; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; margin: 10px 0; }
         .progress-fill { height: 100%; background: var(--accent-green); width: 0%; transition: width 0.3s ease; }
         
         .loader { text-align: center; padding: 30px; color: var(--text-muted); font-size: 14px; }
 
-        /* Вкладка История */
-        .history-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 16px;
-            margin-bottom: 12px;
-            position: relative;
-        }
-        .history-date {
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--accent-blue);
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--border);
-        }
-        .history-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 6px 0;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
+        .history-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; position: relative; }
+        .history-date { font-size: 15px; font-weight: 800; color: var(--accent-blue); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        .history-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13px; color: var(--text-muted); }
         .history-row span:first-child { font-weight: 500; }
         .history-row span:last-child { font-weight: 800; font-size: 15px; color: var(--text-main); }
-        
         .hist-green { color: var(--accent-green) !important; }
         .hist-red { color: var(--accent-red) !important; }
         .hist-orange { color: var(--accent-orange) !important; }
@@ -268,7 +109,6 @@
 
     <!-- ВКЛАДКА СТАТИСТИКА -->
     <div id="tab-stats" class="tab-content active">
-        
         <div class="settings-bar">
             <div class="settings-title">Автоприем заявок</div>
             <div class="settings-controls">
@@ -378,7 +218,6 @@
         function switchTab(tab) {
             if (activeTab === tab) return;
             activeTab = tab;
-
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
 
@@ -660,3 +499,25 @@
 
         async function deleteSelected() {
             if (selectedItems.size === 0) return;
+            if (!confirm(`Удалить ${selectedItems.size} ссылок?`)) return;
+            document.getElementById('btn-delete-all').innerText = "Удаляю...";
+            try {
+                const res = await fetch(`${API_URL}/api/delete`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ names: Array.from(selectedItems) })
+                });
+                const result = await res.json();
+                if (result.status === 'ok') {
+                    tg.showAlert(`Удалено: ${result.deleted}`);
+                    selectedItems.clear(); isEditMode = false;
+                    document.getElementById('btn-edit').innerText = 'Выбрать';
+                    document.getElementById('bottom-panel').classList.remove('active');
+                    fetchStats(); fetchDashboard();
+                }
+            } catch (e) { tg.showAlert("Ошибка сети"); }
+            updateDeleteButton();
+        }
+
+        async function deleteSingle(name) {
+            if (!confirm(`У
